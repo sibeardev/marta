@@ -1,0 +1,84 @@
+[project]
+name = "marta"
+version = "0.1.0"
+description = "Corporate RAG platform MVP"
+requires-python = ">=3.14"
+
+[tool.uv.workspace]
+members = [
+    "packages/core",
+    "packages/contracts",
+    "packages/db",
+    "apps/api",
+    "apps/workers",
+    "apps/embedding-service",
+    "apps/llm-service",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 90
+
+[tool.ruff.lint]
+preview = true
+select = ["UP", "I", "E", "W", "F", "B", "C4", "S", "BLE", "T20", "T10", "PT", "RUF", "DTZ", "ERA", "FURB", "SIM", "N"]
+ignore = ["C408", "RUF001", "RUF002", "RUF003", "S110", "BLE001"]
+fixable = ["I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["marta_api", "marta_core", "marta_contracts", "marta_db", "marta_workers", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint.flake8-bandit]
+check-typed-exception = true
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.14"
+extraPaths = [
+    "apps/api/src",
+    "apps/workers/src",
+    "packages/core/src",
+    "packages/contracts/src",
+    "packages/db/src",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "RUF029"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = [
+    "apps/api/src",
+    "apps/workers/src",
+    "packages/core/src",
+    "packages/contracts/src",
+    "packages/db/src",
+    ".",
+]
+markers = [
+    "integration: tests that require PostgreSQL and MinIO",
+]
+filterwarnings = [
+    "ignore:builtin type SwigPyPacked has no __module__ attribute:DeprecationWarning",
+    "ignore:builtin type SwigPyObject has no __module__ attribute:DeprecationWarning",
+    "ignore:builtin type swigvarlink has no __module__ attribute:DeprecationWarning",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "httpx2>=2.9",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+]

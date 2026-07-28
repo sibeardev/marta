@@ -1,0 +1,15 @@
+# Minimal Next.js app — full UI in stage 5
+node_modules
+.next
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.ruff_cache
+.pytest_cache
+.mypy_cache
+tests
+*.md
+.env
+.env.*
+!.env.example
