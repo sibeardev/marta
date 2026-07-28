@@ -1,24 +1,37 @@
-.PHONY: up down build migrate test test-integration lint fmt install logs ps
+.PHONY: help up down build migrate test test-integration lint fmt install logs ps
 
-COMPOSE := docker compose -f infra/docker-compose.yml
+help:
+	@echo "Usage: make <target>"
+	@echo "Targets:"
+	@echo "  up - Start the services"
+	@echo "  down - Stop the services"
+	@echo "  build - Build the services"
+	@echo "  logs - Follow the logs"
+	@echo "  ps - List the services"
+	@echo "  migrate - Run the migrations"
+	@echo "  test - Run the tests"
+	@echo "  test-integration - Run the integration tests"
+	@echo "  lint - Run the linter"
+	@echo "  fmt - Format the code"
+	@echo "  install - Install the dependencies"
 
 up:
-	$(COMPOSE) up -d --build
+	docker compose up -d --build
 
 down:
-	$(COMPOSE) down
+	docker compose down
 
 build:
-	$(COMPOSE) build
+	docker compose build
 
 logs:
-	$(COMPOSE) logs -f
+	docker compose logs -f
 
 ps:
-	$(COMPOSE) ps
+	docker compose ps
 
 migrate:
-	$(COMPOSE) exec api alembic -c /opt/packages/db/alembic.ini upgrade head
+	docker compose exec api alembic -c /opt/packages/db/alembic.ini upgrade head
 
 test:
 	uv run pytest

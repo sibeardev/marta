@@ -117,7 +117,7 @@ tests/                   unit, integration
 **Смена `MARTA_EMBEDDING_DIM` / модели.** Размерность зашита в коллекцию Qdrant. После смены dim:
 
 ```bash
-docker compose -f infra/docker-compose.yml down -v   # сотрёт Qdrant/Postgres volumes
+docker compose down -v   # сотрёт Qdrant/Postgres volumes
 make up
 # затем reindex документов через API
 ```

@@ -87,7 +87,7 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 
   grafana:
     image: grafana/grafana
@@ -96,17 +96,17 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
     volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafanadata:/var/lib/grafana
 
   api:
     build:
-      context: ..
+      context: .
       dockerfile: apps/api/Dockerfile
     ports:
       - "8000:8000"
     env_file:
-      - ../.env
+      - .env
     depends_on:
       postgres:
         condition: service_healthy
@@ -125,10 +125,10 @@ services:
 
   workers:
     build:
-      context: ..
+      context: .
       dockerfile: apps/workers/Dockerfile
     env_file:
-      - ../.env
+      - .env
     depends_on:
       redis:
         condition: service_healthy
@@ -145,12 +145,12 @@ services:
 
   embedding-service:
     build:
-      context: ..
+      context: .
       dockerfile: apps/embedding-service/Dockerfile
     ports:
       - "8001:8001"
     env_file:
-      - ../.env
+      - .env
     environment:
       HF_HOME: /opt/.cache/huggingface
       HF_TOKEN: ${MARTA_HF_TOKEN}
@@ -166,12 +166,12 @@ services:
 
   llm-service:
     build:
-      context: ..
+      context: .
       dockerfile: apps/llm-service/Dockerfile
     ports:
       - "8002:8002"
     env_file:
-      - ../.env
+      - .env
     depends_on:
       - ollama
     healthcheck:
@@ -183,7 +183,7 @@ services:
 
   # web:
   #   build:
-  #     context: ..
+  #     context: .
   #     dockerfile: apps/web/Dockerfile
   #   ports:
   #     - "3000:3000"

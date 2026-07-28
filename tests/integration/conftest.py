@@ -33,7 +33,7 @@ def integration_services() -> None:
     if not services_available():
         pytest.skip(
             "PostgreSQL and MinIO must be running "
-            "(docker compose -f infra/docker-compose.yml up -d postgres minio minio-init)"
+            "(docker compose up -d postgres minio minio-init)"
         )
 
 
