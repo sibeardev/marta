@@ -1,0 +1,105 @@
+"""Unit tests for embedding service HTTP routes."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from unittest.mock import MagicMock, patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+from marta_embedding.main import app
+
+
+@pytest.fixture
+def embedding_client() -> Iterator[tuple[TestClient, MagicMock]]:
+    service = MagicMock()
+    service.model_name = "intfloat/multilingual-e5-small"
+    service.dim = 384
+    service.is_loaded = True
+    service.encode_passages.return_value = [[0.1, 0.2, 0.3]]
+
+    with patch("marta_embedding.main.embedding_service", service):
+        with TestClient(app) as client:
+            yield client, service
+
+
+def test_health_returns_ok_when_model_loaded(
+    embedding_client: tuple[TestClient, MagicMock],
+) -> None:
+    client, service = embedding_client
+    service.is_loaded = True
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok",
+        "model": "intfloat/multilingual-e5-small",
+        "dim": 384,
+        "loaded": True,
+    }
+
+
+def test_health_returns_starting_when_model_not_loaded(
+    embedding_client: tuple[TestClient, MagicMock],
+) -> None:
+    client, service = embedding_client
+    service.is_loaded = False
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "starting"
+    assert response.json()["loaded"] is False
+
+
+def test_embed_returns_503_when_model_not_loaded(
+    embedding_client: tuple[TestClient, MagicMock],
+) -> None:
+    client, service = embedding_client
+    service.is_loaded = False
+
+    response = client.post("/embed", json={"texts": ["hello"]})
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Embedding model is not loaded"
+
+
+def test_embed_returns_embeddings(
+    embedding_client: tuple[TestClient, MagicMock],
+) -> None:
+    client, service = embedding_client
+    vectors = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]
+    service.encode_passages.return_value = vectors
+
+    response = client.post("/embed", json={"texts": ["hello", "world"]})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "embeddings": vectors,
+        "model_name": "intfloat/multilingual-e5-small",
+    }
+    service.encode_passages.assert_called_once_with(["hello", "world"])
+
+
+def test_embed_returns_500_on_dimension_mismatch(
+    embedding_client: tuple[TestClient, MagicMock],
+) -> None:
+    client, service = embedding_client
+    service.encode_passages.side_effect = ValueError("got 2, expected 384")
+
+    response = client.post("/embed", json={"texts": ["hello"]})
+
+    assert response.status_code == 500
+    assert "expected 384" in response.json()["detail"]
+
+
+def test_embed_rejects_empty_texts(
+    embedding_client: tuple[TestClient, MagicMock],
+) -> None:
+    client, _ = embedding_client
+
+    response = client.post("/embed", json={"texts": []})
+
+    assert response.status_code == 422
