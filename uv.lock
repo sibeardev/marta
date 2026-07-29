@@ -988,6 +988,7 @@ name = "marta-core"
 version = "0.1.0"
 source = { editable = "packages/core" }
 dependencies = [
+    { name = "httpx" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "qdrant-client" },
@@ -996,6 +997,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.28" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pydantic-settings", specifier = ">=2.10" },
     { name = "qdrant-client", specifier = ">=1.12" },
@@ -1074,7 +1076,6 @@ source = { editable = "apps/workers" }
 dependencies = [
     { name = "aiobotocore" },
     { name = "asyncpg" },
-    { name = "httpx" },
     { name = "marta-contracts" },
     { name = "marta-core" },
     { name = "marta-db" },
@@ -1088,7 +1089,6 @@ dependencies = [
 requires-dist = [
     { name = "aiobotocore", specifier = ">=2.14" },
     { name = "asyncpg", specifier = ">=0.30" },
-    { name = "httpx", specifier = ">=0.28" },
     { name = "marta-contracts", editable = "packages/contracts" },
     { name = "marta-core", editable = "packages/core" },
     { name = "marta-db", editable = "packages/db" },

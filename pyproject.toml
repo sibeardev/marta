@@ -26,7 +26,7 @@ ignore = ["C408", "RUF001", "RUF002", "RUF003", "S110", "BLE001"]
 fixable = ["I"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["marta_api", "marta_core", "marta_contracts", "marta_db", "marta_embedding", "marta_workers", "tests"]
+known-first-party = ["marta_api", "marta_core", "marta_contracts", "marta_db", "marta_embedding", "marta_llm", "marta_workers", "tests"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -47,6 +47,8 @@ pythonVersion = "3.14"
 extraPaths = [
     "apps/api/src",
     "apps/workers/src",
+    "apps/embedding-service/src",
+    "apps/llm-service/src",
     "packages/core/src",
     "packages/contracts/src",
     "packages/db/src",
@@ -61,6 +63,7 @@ asyncio_mode = "auto"
 pythonpath = [
     "apps/api/src",
     "apps/embedding-service/src",
+    "apps/llm-service/src",
     "apps/workers/src",
     "packages/core/src",
     "packages/contracts/src",
