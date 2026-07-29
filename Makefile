@@ -1,4 +1,4 @@
-.PHONY: help up down build migrate test test-integration lint fmt install logs ps
+.PHONY: help up down build migrate test test-integration lint fmt install logs ps ollama-pull
 
 help:
 	@echo "Usage: make <target>"
@@ -14,6 +14,7 @@ help:
 	@echo "  lint - Run the linter"
 	@echo "  fmt - Format the code"
 	@echo "  install - Install the dependencies"
+	@echo "  ollama-pull - Pull the LLM model into Ollama"
 
 up:
 	docker compose up -d --build
@@ -49,3 +50,8 @@ fmt:
 
 install:
 	uv sync --all-packages --group dev
+
+OLLAMA_MODEL ?= qwen2.5:7b
+
+ollama-pull:
+	docker compose exec ollama ollama pull $(OLLAMA_MODEL)

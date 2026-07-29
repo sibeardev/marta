@@ -47,7 +47,16 @@
 cp .env.example .env   # при необходимости поправь секреты
 make up                # build + поднять стек
 make ps                # дождись healthy у api / embedding-service / workers
+make ollama-pull       # скачать LLM-модель в Ollama (~4.7 GB, нужен один раз)
 ```
+
+По умолчанию загружается `qwen2.5:7b`. Для другой модели передай `OLLAMA_MODEL`:
+
+```bash
+make ollama-pull OLLAMA_MODEL=qwen2.5:3b
+```
+
+Не забудь обновить `MARTA_OLLAMA_MODEL` в `.env`, чтобы `llm-service` использовал ту же модель.
 
 Swagger: http://localhost:8000/docs
 
@@ -121,6 +130,8 @@ docker compose down -v   # сотрёт Qdrant/Postgres volumes
 make up
 # затем reindex документов через API
 ```
+
+**Ollama (LLM).** Модель `qwen2.5:7b` не скачивается автоматически при старте контейнера. После `make up` выполни `make ollama-pull` — модель сохраняется в volume `ollamadata` и переживает рестарты. Ollama работает на CPU внутри Docker (~5–15 tokens/sec); для более быстрой генерации можно переключиться на `qwen2.5:3b` через `MARTA_OLLAMA_MODEL` и make ollama-pull OLLAMA_MODEL=qwen2.5:3b.
 
 **Первый boot embedding-service.** Модель кэшируется в volume `huggingface_cache`. Опционально `MARTA_HF_TOKEN` в `.env`, если Hugging Face режет анонимные скачивания.
 
