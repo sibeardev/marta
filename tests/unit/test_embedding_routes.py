@@ -20,9 +20,12 @@ def embedding_client() -> Iterator[tuple[TestClient, MagicMock]]:
     service.is_loaded = True
     service.encode.return_value = [[0.1, 0.2, 0.3]]
 
-    with patch("marta_embedding.main.embedding_service", service):
-        with TestClient(app) as client:
-            yield client, service
+    with (
+        patch("marta_embedding.routers.health.embedding_service", service),
+        patch("marta_embedding.routers.embed.embedding_service", service),
+        TestClient(app) as client,
+    ):
+        yield client, service
 
 
 def test_health_returns_ok_when_model_loaded(
@@ -82,7 +85,8 @@ def test_embed_returns_embeddings_passage_by_default(
         "model_name": "intfloat/multilingual-e5-small",
     }
     service.encode.assert_called_once_with(
-        ["hello", "world"], mode=EmbedMode.PASSAGE,
+        ["hello", "world"],
+        mode=EmbedMode.PASSAGE,
     )
 
 
@@ -110,7 +114,8 @@ def test_embed_query_mode(
     assert response.status_code == 200
     assert response.json()["embeddings"] == vectors
     service.encode.assert_called_once_with(
-        ["search term"], mode=EmbedMode.QUERY,
+        ["search term"],
+        mode=EmbedMode.QUERY,
     )
 
 
