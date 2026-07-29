@@ -12,3 +12,8 @@ class UserRole(StrEnum):
     ADMIN = "admin"
     MEMBER = "member"
     VIEWER = "viewer"
+
+
+class EmbedMode(StrEnum):
+    PASSAGE = "passage"
+    QUERY = "query"
