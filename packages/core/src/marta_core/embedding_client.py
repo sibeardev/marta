@@ -9,7 +9,7 @@ from marta_core.enums import EmbedMode
 from marta_core.settings import settings
 
 
-async def embed_texts(texts: list[str], mode: EmbedMode) -> list[list[float]]:
+async def embed_texts(texts: list[str], *, mode: EmbedMode) -> list[list[float]]:
     payload = EmbedRequest(texts=texts, mode=mode)
     async with httpx.AsyncClient(timeout=120.0) as client:
         response = await client.post(

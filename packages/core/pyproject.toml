@@ -8,6 +8,7 @@ dependencies = [
     "pydantic-settings>=2.10",
     "redis>=5.0",
     "qdrant-client>=1.12",
+    "httpx>=0.28",
 ]
 
 [build-system]

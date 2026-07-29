@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from marta_core.embedding_client import embed_texts
 from marta_core.enums import EmbedMode
 from marta_core.qdrant import PointStruct
 from marta_core.settings import settings
 from marta_db.models import Chunk
 from marta_workers.db.documents import DocumentContext
-from marta_workers.embedding_client import embed_texts
 
 
 async def build_chunk_points(
