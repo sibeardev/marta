@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     # LLM service
     llm_service_url: str = "http://localhost:8002"
     ollama_model: str = "qwen2.5:7b"
+    ollama_url: str = "http://localhost:11434"
+    ollama_timeout_seconds: int = 120
+    retrieval_top_k: int = 5
+    retrieval_score_threshold: float | None = None
 
     # JWT
     jwt_secret: SecretStr = SecretStr("change-me-in-production")
