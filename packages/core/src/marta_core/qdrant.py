@@ -12,6 +12,7 @@ from qdrant_client.models import (
     Filter,
     MatchValue,
     PointStruct,
+    ScoredPoint,
     VectorParams,
 )
 
@@ -69,5 +70,26 @@ async def upsert_chunk_points(points: list[PointStruct]) -> None:
             collection_name=settings.qdrant_collection,
             points=points,
         )
+    finally:
+        await client.close()
+
+
+async def search_similar_chunks(
+    *,
+    query_vector: list[float],
+    limit: int,
+    score_threshold: float | None = None,
+) -> list[ScoredPoint]:
+    client = _client()
+    try:
+        response = await client.query_points(
+            collection_name=settings.qdrant_collection,
+            query=query_vector,
+            limit=limit,
+            with_payload=True,
+            with_vectors=False,
+            score_threshold=score_threshold,
+        )
+        return list(response.points)
     finally:
         await client.close()
