@@ -9,6 +9,7 @@ dependencies = [
     "httpx>=0.28",
     "prometheus-fastapi-instrumentator>=7.1",
     "marta-core",
+    "marta-contracts",
 ]
 
 [build-system]
@@ -20,3 +21,4 @@ packages = ["src/marta_llm"]
 
 [tool.uv.sources]
 marta-core = { workspace = true }
+marta-contracts = { workspace = true }

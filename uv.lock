@@ -1051,6 +1051,7 @@ source = { editable = "apps/llm-service" }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
+    { name = "marta-contracts" },
     { name = "marta-core" },
     { name = "prometheus-fastapi-instrumentator" },
     { name = "uvicorn", extra = ["standard"] },
@@ -1060,6 +1061,7 @@ dependencies = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.28" },
+    { name = "marta-contracts", editable = "packages/contracts" },
     { name = "marta-core", editable = "packages/core" },
     { name = "prometheus-fastapi-instrumentator", specifier = ">=7.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
