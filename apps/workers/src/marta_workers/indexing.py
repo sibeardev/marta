@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from marta_core.enums import EmbedMode
 from marta_core.qdrant import PointStruct
 from marta_core.settings import settings
 from marta_db.models import Chunk
@@ -18,7 +19,9 @@ async def build_chunk_points(
     batch_size = settings.embedding_batch_size
     for offset in range(0, len(chunks), batch_size):
         batch = chunks[offset : offset + batch_size]
-        vectors = await embed_texts([chunk.text for chunk in batch])
+        vectors = await embed_texts(
+            [chunk.text for chunk in batch], mode=EmbedMode.PASSAGE
+        )
         if len(vectors) != len(batch):
             msg = "Embedding service returned unexpected vector count"
             raise ValueError(msg)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from marta_core.enums import EmbedMode
 from marta_core.settings import settings
 
 if TYPE_CHECKING:
@@ -12,7 +13,10 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-PASSAGE_PREFIX = "passage: "
+_PREFIXES = {
+    EmbedMode.PASSAGE: "passage: ",
+    EmbedMode.QUERY: "query: ",
+}
 
 
 class EmbeddingService:
@@ -40,12 +44,12 @@ class EmbeddingService:
             extra={"extra_data": {"model": self.model_name, "dim": self.dim}},
         )
 
-    def encode_passages(self, texts: list[str]) -> list[list[float]]:
+    def encode(self, texts: list[str], *, mode: EmbedMode) -> list[list[float]]:
         if self._model is None:
             msg = "Embedding model is not loaded; call load() first"
             raise RuntimeError(msg)
-
-        prefixed = [f"{PASSAGE_PREFIX}{text}" for text in texts]
+        prefix = _PREFIXES[mode]
+        prefixed = [f"{prefix}{text}" for text in texts]
         vectors = self._model.encode(
             prefixed,
             normalize_embeddings=True,

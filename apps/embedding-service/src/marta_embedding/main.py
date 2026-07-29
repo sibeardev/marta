@@ -40,11 +40,9 @@ async def embed(request: EmbedRequest) -> EmbedResponse:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Embedding model is not loaded",
         )
-
     try:
         embeddings = await asyncio.to_thread(
-            embedding_service.encode_passages,
-            request.texts,
+            embedding_service.encode, request.texts, mode=request.mode
         )
     except ValueError as exc:
         raise HTTPException(
