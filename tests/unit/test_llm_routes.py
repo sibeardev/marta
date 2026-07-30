@@ -1,20 +1,34 @@
-"""Unit tests for LLM service health route."""
+"""Unit tests for LLM service routes."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import json
+import uuid
+from collections.abc import AsyncIterator, Iterator
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
 
 from marta_llm.main import app
+from marta_llm.ollama_client import OllamaUnavailableError
 
 
 @pytest.fixture
 def llm_client() -> Iterator[TestClient]:
     with TestClient(app) as client:
         yield client
+
+
+def _parse_sse_data(body: str) -> list[dict[str, object]]:
+    events: list[dict[str, object]] = []
+    for block in body.split("\n\n"):
+        for line in block.splitlines():
+            if line.startswith("data:"):
+                payload = line.removeprefix("data:").strip()
+                if payload:
+                    events.append(json.loads(payload))
+    return events
 
 
 def test_health_ok_when_ollama_and_model_ready(llm_client: TestClient) -> None:
@@ -73,3 +87,77 @@ def test_health_unavailable_when_ollama_down(llm_client: TestClient) -> None:
     assert response.status_code == 200
     assert response.json()["status"] == "unavailable"
     assert response.json()["ollama_reachable"] is False
+
+
+def test_chat_stream_emits_citation_tokens_and_done(llm_client: TestClient) -> None:
+    document_id = uuid.uuid4()
+
+    async def fake_stream(_messages: object) -> AsyncIterator[str]:
+        yield "Hel"
+        yield "lo"
+
+    with patch(
+        "marta_llm.routers.chat.stream_from_ollama",
+        new=fake_stream,
+    ):
+        response = llm_client.post(
+            "/chat/stream",
+            json={
+                "message": "Что в политике?",
+                "context": [
+                    {
+                        "text": "Отпуск 28 дней",
+                        "document_id": str(document_id),
+                        "document_title": "policy.pdf",
+                        "page_number": 1,
+                        "chunk_index": 0,
+                        "score": 0.91,
+                    }
+                ],
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = _parse_sse_data(response.text)
+    assert events[0]["type"] == "citation"
+    assert events[0]["citations"] == [
+        {
+            "text": "Отпуск 28 дней",
+            "document_id": str(document_id),
+            "document_title": "policy.pdf",
+            "page_number": 1,
+            "chunk_index": 0,
+            "score": 0.91,
+        }
+    ]
+    assert events[1] == {"type": "token", "content": "Hel", "citations": None}
+    assert events[2] == {"type": "token", "content": "lo", "citations": None}
+    assert events[3] == {"type": "done", "content": None, "citations": None}
+
+
+def test_chat_stream_emits_error_when_ollama_unavailable(
+    llm_client: TestClient,
+) -> None:
+    async def fake_stream(_messages: object) -> AsyncIterator[str]:
+        raise OllamaUnavailableError("Ollama is unavailable")
+        yield  # pragma: no cover
+
+    with patch(
+        "marta_llm.routers.chat.stream_from_ollama",
+        new=fake_stream,
+    ):
+        response = llm_client.post(
+            "/chat/stream",
+            json={"message": "ping"},
+        )
+
+    assert response.status_code == 200
+    events = _parse_sse_data(response.text)
+    assert events[0]["type"] == "citation"
+    assert events[0]["citations"] == []
+    assert events[1] == {
+        "type": "error",
+        "content": "Ollama is unavailable",
+        "citations": None,
+    }
