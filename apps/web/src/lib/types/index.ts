@@ -15,3 +15,27 @@ export type UserInfo = {
 	email: string;
 	role: UserRole;
 };
+
+export type DocumentStatus = 'pending' | 'processing' | 'ready' | 'failed';
+
+export type DocumentResponse = {
+	id: string;
+	title: string;
+	status: DocumentStatus;
+	mime_type: string;
+	created_at: string;
+	error_message: string | null;
+	task_id?: string | null;
+};
+
+export function canWriteDocuments(role: UserRole | null | undefined): boolean {
+	return role === 'admin' || role === 'member';
+}
+
+export function canChat(role: UserRole | null | undefined): boolean {
+	return role === 'admin' || role === 'member';
+}
+
+export function isTerminalDocumentStatus(status: DocumentStatus): boolean {
+	return status === 'ready' || status === 'failed';
+}
