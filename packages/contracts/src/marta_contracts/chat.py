@@ -18,6 +18,11 @@ class ChatMessage(BaseModel):
     content: str
 
 
+class ChatRequest(BaseModel):
+    message: str
+    history: list[ChatMessage] = []
+
+
 class ChatStreamRequest(BaseModel):
     message: str
     history: list[ChatMessage] = []
