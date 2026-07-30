@@ -2,7 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Any, cast
 
 from aiobotocore.session import get_session
 
@@ -43,4 +43,4 @@ async def download_bytes(*, key: str) -> bytes:
     async with s3_client() as client:
         response = await client.get_object(Bucket=settings.s3_bucket, Key=key)
         body = response["Body"]
-        return await body.read()
+        return cast(bytes, await body.read())

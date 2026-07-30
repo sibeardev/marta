@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
+from collections.abc import Awaitable, Callable
 from pathlib import PurePosixPath
 
 from marta_api.dependencies import DocumentPipelineDep, DocumentRepositoryDep
@@ -74,8 +75,8 @@ async def reindex_document(
     *,
     document: Document,
     pipeline: DocumentPipeline,
-    reset_processing_artifacts,
-    update_document,
+    reset_processing_artifacts: Callable[[uuid.UUID], Awaitable[None]],
+    update_document: Callable[[Document], Awaitable[Document]],
 ) -> str:
     await reset_processing_artifacts(document.id)
 

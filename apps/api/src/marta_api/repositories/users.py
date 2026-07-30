@@ -15,7 +15,7 @@ class UserRepository:
     async def get_by_id(self, id: UUID) -> User | None:
         return await self._session.get(User, id)
 
-    async def get_user(self, **kwargs) -> User | None:
+    async def get_user(self, **kwargs: object) -> User | None:
         stmt = select(User)
         for key, value in kwargs.items():
             stmt = stmt.where(getattr(User, key) == value)

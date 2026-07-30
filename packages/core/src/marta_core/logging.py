@@ -14,8 +14,9 @@ class JSONFormatter(logging.Formatter):
         }
         if record.exc_info and record.exc_info[0] is not None:
             log_record["exception"] = self.formatException(record.exc_info)
-        if hasattr(record, "extra_data"):
-            log_record["extra"] = record.extra_data  # type: ignore[attr-defined]
+        extra_data = record.__dict__.get("extra_data")
+        if extra_data is not None:
+            log_record["extra"] = extra_data
         return _json.dumps(log_record, ensure_ascii=False)
 
 

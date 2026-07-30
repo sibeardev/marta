@@ -16,6 +16,15 @@ from qdrant_client.models import (
     VectorParams,
 )
 
+__all__ = [
+    "PointStruct",
+    "ScoredPoint",
+    "delete_document_points",
+    "ensure_collection",
+    "search_similar_chunks",
+    "upsert_chunk_points",
+]
+
 from marta_core.settings import settings
 
 logger = logging.getLogger(__name__)

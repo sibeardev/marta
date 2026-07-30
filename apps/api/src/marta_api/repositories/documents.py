@@ -15,14 +15,14 @@ class DocumentRepository:
     async def get_by_id(self, id: UUID) -> Document | None:
         return await self._session.get(Document, id)
 
-    async def get_document(self, **kwargs) -> Document | None:
+    async def get_document(self, **kwargs: object) -> Document | None:
         stmt = select(Document)
         for key, value in kwargs.items():
             stmt = stmt.where(getattr(Document, key) == value)
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_documents(self, **kwargs) -> list[Document]:
+    async def get_documents(self, **kwargs: object) -> list[Document]:
         stmt = select(Document)
         for key, value in kwargs.items():
             stmt = stmt.where(getattr(Document, key) == value)

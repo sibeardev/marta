@@ -75,9 +75,7 @@ def upgrade() -> None:
         sa.Column("char_count", sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(["document_id"], ["documents.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "document_id", "page_number", name="uq_document_page_number"
-        ),
+        sa.UniqueConstraint("document_id", "page_number", name="uq_document_page_number"),
     )
 
     op.create_table(
