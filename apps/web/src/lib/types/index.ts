@@ -28,6 +28,25 @@ export type DocumentResponse = {
 	task_id?: string | null;
 };
 
+export type ContextChunk = {
+	text: string;
+	document_id: string;
+	document_title: string | null;
+	page_number: number | null;
+	chunk_index: number;
+	score: number;
+};
+
+export type SearchRequest = {
+	query: string;
+	top_k?: number | null;
+};
+
+export type SearchResponse = {
+	query: string;
+	chunks: ContextChunk[];
+};
+
 export function canWriteDocuments(role: UserRole | null | undefined): boolean {
 	return role === 'admin' || role === 'member';
 }
