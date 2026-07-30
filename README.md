@@ -17,11 +17,11 @@
 | Retrieval (`query:` + Qdrant top-k) | ✅ |
 | LLM-service (Ollama streaming SSE) | ✅ |
 | Chat API `POST /api/v1/chat/stream` + citations | ✅ |
-| Web UI (Next.js) | ❌ заготовка, не в compose |
+| Web UI (SvelteKit) | 🟡 scaffold (`apps/web`), compose profile `ui` |
 
 Документ проходит статусы: `pending → processing → ready | failed`.
 
-Chat доступен ролям **admin** и **member** (`viewer` — только чтение документов).
+Chat доступен ролям **admin** и **member** (`viewer` — чтение документов и search).
 
 ## Стек
 
@@ -34,13 +34,14 @@ Chat доступен ролям **admin** и **member** (`viewer` — толь�
 | Storage | PostgreSQL 18, MinIO (S3), Qdrant, Redis |
 | Observability | Prometheus, Grafana |
 | Monorepo | `uv` workspace, Docker Compose |
-| Frontend (план) | Next.js (`apps/web`, пока не поднят) |
+| Frontend | SvelteKit + Tailwind + shadcn-svelte (`apps/web`) |
 
 ## Требования
 
 - Docker + Docker Compose
 - ~8–16 GB RAM (embedding-модель + Ollama; для 7B комфортнее от 16 GB)
 - Опционально: [uv](https://docs.astral.sh/uv/) для локальной разработки и тестов
+- Опционально: [pnpm](https://pnpm.io/installation) для Web UI
 - Python 3.14+ (только для локального запуска без Docker-приложений)
 
 Первый старт `embedding-service` скачивает модель с Hugging Face (~470 MB) — healthcheck ждёт до ~3 минут (`start_period: 180s`).
@@ -74,6 +75,7 @@ Swagger: http://localhost:8000/docs
 | Grafana | http://localhost:3001 (`admin` / `admin`) |
 | Prometheus | http://localhost:9090 |
 | Ollama | http://localhost:11434 |
+| Web UI | http://localhost:3000 |
 
 ```bash
 make logs    # логи всех сервисов
@@ -119,13 +121,25 @@ curl -N http://localhost:8000/api/v1/chat/stream \
 ## Локальная разработка
 
 ```bash
-make install            # uv sync --all-packages --group dev
+make install            # uv sync --all-packages --group dev + pnpm install
 make test               # unit (+ тесты без внешних сервисов; ollama-smoke скипнется)
 make test-integration   # нужен поднятый Postgres/MinIO
 make test-ollama        # опционально: живые Ollama + llm-service
 make lint
 make fmt
 ```
+
+### Web UI (локально)
+
+Нужен [pnpm](https://pnpm.io/installation).
+
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env   # PUBLIC_API_URL=http://localhost:8000
+pnpm --filter marta-web dev              # http://localhost:5173
+```
+
+Docker UI: `make ui-up` → http://localhost:3000 (API должен быть доступен браузеру по `PUBLIC_API_URL`).
 
 ## Структура репозитория
 
@@ -134,7 +148,7 @@ apps/api                 FastAPI: auth, documents, chat, search, retrieval
 apps/workers             Taskiq: extract → chunk → embed (+ upsert Qdrant)
 apps/embedding-service   HTTP /embed (passage|query), /health
 apps/llm-service         Ollama proxy: /chat/stream (SSE), /health
-apps/web                 Next.js UI (ещё не в compose)
+apps/web                 SvelteKit UI (auth / documents / search / chat)
 packages/core            Settings, logging, S3, Qdrant, embedding client
 packages/contracts       Общие Pydantic-схемы (auth, documents, embeddings, chat, search)
 packages/db              SQLAlchemy models + Alembic
