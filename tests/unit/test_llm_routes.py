@@ -9,9 +9,19 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
+from prometheus_client import Counter
 
 from marta_llm.main import app
+from marta_llm.metrics import LLM_TOKENS
 from marta_llm.ollama_client import OllamaUnavailableError
+
+
+def _counter_value(counter: Counter) -> float:
+    for metric in counter.collect():
+        for sample in metric.samples:
+            if sample.name == "llm_tokens_total":
+                return float(sample.value)
+    return 0.0
 
 
 @pytest.fixture
@@ -231,3 +241,26 @@ def test_chat_stream_stops_when_client_disconnects(llm_client: TestClient) -> No
     assert events[1]["content"] == "a"
     assert events[2]["content"] == "b"
     assert consumed == ["a", "b"]
+
+
+def test_chat_stream_increments_llm_tokens_metric(llm_client: TestClient) -> None:
+    async def fake_stream(_messages: object) -> AsyncIterator[str]:
+        yield "Hel"
+        yield "lo"
+
+    before = _counter_value(LLM_TOKENS)
+    with patch(
+        "marta_llm.routers.chat.stream_from_ollama",
+        new=fake_stream,
+    ):
+        response = llm_client.post(
+            "/chat/stream",
+            json={"message": "ping"},
+        )
+
+    assert response.status_code == 200
+    assert _counter_value(LLM_TOKENS) == before + 2
+
+    metrics = llm_client.get("/metrics")
+    assert metrics.status_code == 200
+    assert "llm_tokens_total" in metrics.text

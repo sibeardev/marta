@@ -9,6 +9,7 @@ from fastapi import APIRouter, Request
 from fastapi.sse import EventSourceResponse
 
 from marta_contracts.chat import ChatStreamEvent, ChatStreamRequest
+from marta_llm.metrics import LLM_TOKENS
 from marta_llm.ollama_client import OllamaError
 from marta_llm.ollama_client import chat_stream as stream_from_ollama
 from marta_llm.prompts import build_messages
@@ -38,6 +39,7 @@ async def chat_stream(
 
     try:
         async for token in stream_from_ollama(messages):
+            LLM_TOKENS.inc()
             yield ChatStreamEvent(type="token", content=token)
             if await request.is_disconnected():
                 logger.info("Client disconnected; cancelling Ollama stream")
