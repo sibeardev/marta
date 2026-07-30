@@ -16,8 +16,9 @@ cp apps/web/.env.example apps/web/.env
 pnpm --filter marta-web dev
 ```
 
-App: http://localhost:5173  
-API (separate): http://localhost:8000 — set `PUBLIC_API_URL` in `.env`.
+App: http://localhost:5173 (`/` → `/chat`)
+
+Routes: `/login`, `/chat`, `/documents`, `/search`.
 
 ## Scripts
 

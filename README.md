@@ -17,7 +17,7 @@
 | Retrieval (`query:` + Qdrant top-k) | ✅ |
 | LLM-service (Ollama streaming SSE) | ✅ |
 | Chat API `POST /api/v1/chat/stream` + citations | ✅ |
-| Web UI (SvelteKit) | 🟡 scaffold (`apps/web`), compose profile `ui` |
+| Web UI (SvelteKit) | 🟡 shell + routes (`apps/web`), auth next |
 
 Документ проходит статусы: `pending → processing → ready | failed`.
 
