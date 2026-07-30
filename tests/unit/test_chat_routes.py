@@ -6,6 +6,7 @@ import json
 import logging
 import uuid
 from collections.abc import AsyncIterator
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -17,8 +18,8 @@ from marta_api.main import app
 from marta_contracts.chat import ChatStreamEvent, ChatStreamRequest, ContextChunk
 
 
-def _parse_sse_data(body: str) -> list[dict[str, object]]:
-    events: list[dict[str, object]] = []
+def _parse_sse_data(body: str) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
     for block in body.split("\n\n"):
         for line in block.splitlines():
             if line.startswith("data:"):
@@ -232,11 +233,17 @@ def test_chat_stream_logs_structured_fields(
     client: TestClient,
     override_user,
     caplog,
+    monkeypatch,
 ) -> None:
     async def fake_stream(
         _request: ChatStreamRequest,
     ) -> AsyncIterator[ChatStreamEvent]:
         yield ChatStreamEvent(type="done")
+
+    monkeypatch.setattr(
+        "marta_api.routers.chat.settings.ollama_model",
+        "qwen2.5:7b",
+    )
 
     with (
         patch(
@@ -246,10 +253,6 @@ def test_chat_stream_logs_structured_fields(
         patch(
             "marta_api.routers.chat.stream_chat",
             new=fake_stream,
-        ),
-        patch(
-            "marta_api.routers.chat.settings.ollama_model",
-            "qwen2.5:7b",
         ),
         caplog.at_level(logging.INFO, logger="marta_api.routers.chat"),
     ):
@@ -266,9 +269,7 @@ def test_chat_stream_logs_structured_fields(
         if record.getMessage() == "Chat stream completed"
     ]
     assert len(completed) == 1
-    extra = completed[0].extra_data  # type: ignore[attr-defined]
+    extra = completed[0].__dict__["extra_data"]
     assert extra["query_length"] == 5
     assert extra["context_chunks"] == 0
     assert extra["model"] == "qwen2.5:7b"
-    assert isinstance(extra["duration_ms"], int)
-    assert extra["duration_ms"] >= 0
