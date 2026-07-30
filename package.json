@@ -1,0 +1,11 @@
+{
+	"name": "marta",
+	"private": true,
+	"scripts": {
+		"dev:web": "pnpm --filter marta-web dev",
+		"build:web": "pnpm --filter marta-web build",
+		"check:web": "pnpm --filter marta-web check",
+		"lint:web": "pnpm --filter marta-web lint"
+	},
+	"packageManager": "pnpm@10.28.0"
+}
