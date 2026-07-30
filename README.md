@@ -185,6 +185,7 @@ make up
 | `MARTA_OLLAMA_MODEL` | Модель Ollama (`qwen2.5:7b` по умолчанию) |
 | `MARTA_RETRIEVAL_TOP_K` | Сколько чанков брать из Qdrant для chat |
 | `MARTA_JWT_SECRET` | Подпись JWT |
+| `MARTA_CORS_ORIGINS` | Разрешённые Origin для browser UI (JSON-список) |
 
 ## Roadmap (ориентир)
 

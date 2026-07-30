@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
 
+    # CORS (browser UI → API). Bearer auth — credentials not used.
+    cors_origins: list[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
     # Limits
     max_upload_size_mb: int = 25
     allowed_mime_types: list[str] = ["application/pdf"]
