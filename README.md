@@ -92,11 +92,23 @@ make down    # остановить (volumes сохраняются)
 
 ### Минимальный smoke-сценарий
 
+**API (curl):**
+
 1. `POST /api/v1/auth/login` → получить JWT
 2. `POST /api/v1/documents` (multipart PDF) → `202`, статус `pending`
 3. Поллить `GET /api/v1/documents/{id}` до `ready` (или `failed`)
 4. `POST /api/v1/search` с `{"query":"..."}` → чанки со `score`
 5. `POST /api/v1/chat/stream` с телом `{"message":"..."}` и заголовком `Authorization: Bearer <token>` → SSE-поток (`citation` / `token` / `done`)
+
+**Web UI:**
+
+1. `make ui-up` (или `pnpm --filter marta-web dev` при локальном API)
+2. Открыть http://localhost:3000 → войти как `member@example.com` / `member123`
+3. Documents → загрузить PDF → дождаться `ready`
+4. Search → запрос по содержимому PDF → чанки со score
+5. Chat → вопрос → стриминг ответа
+
+Viewer (`viewer@example.com`) после логина попадает в Documents; Chat в навигации скрыт.
 
 Пример search (после login и индексации PDF):
 
@@ -127,6 +139,8 @@ make test-integration   # нужен поднятый Postgres/MinIO
 make test-ollama        # опционально: живые Ollama + llm-service
 make lint
 make fmt
+make check-web          # svelte-check
+make test-web           # Playwright e2e (API мокается, бэкенд не нужен)
 ```
 
 ### Web UI (локально)
@@ -139,7 +153,17 @@ cp apps/web/.env.example apps/web/.env   # PUBLIC_API_URL=http://localhost:8000
 pnpm --filter marta-web dev              # http://localhost:5173
 ```
 
-Docker UI: `make ui-up` → http://localhost:3000 (API должен быть доступен браузеру по `PUBLIC_API_URL`).
+Docker UI: `make ui-up` → http://localhost:3000.
+
+- `PUBLIC_API_URL` задаётся **build-arg** образа (браузер ходит на хост API, по умолчанию `http://localhost:8000`).
+- `WEB_ORIGIN` → `ORIGIN` контейнера (CSRF/adapter-node), по умолчанию `http://localhost:3000`.
+
+E2E (один раз установить браузеры Playwright):
+
+```bash
+pnpm --filter marta-web exec playwright install chromium
+make test-web
+```
 
 ## Структура репозитория
 

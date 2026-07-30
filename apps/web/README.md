@@ -41,3 +41,14 @@ make ui-down
 ```
 
 `PUBLIC_API_URL` is baked at image build time for the browser (default `http://localhost:8000`).
+`WEB_ORIGIN` sets container `ORIGIN` (default `http://localhost:3000`).
+
+## E2E
+
+API is mocked via Playwright `page.route` — no live backend required.
+
+```sh
+pnpm --filter marta-web exec playwright install chromium
+pnpm --filter marta-web test:e2e
+# or from repo root: make test-web
+```
