@@ -198,8 +198,10 @@ services:
         PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
     ports:
       - "3000:3000"
-    env_file:
-      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
     depends_on:
       api:
         condition: service_healthy
