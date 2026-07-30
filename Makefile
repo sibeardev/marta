@@ -1,4 +1,4 @@
-.PHONY: help up down build migrate test test-integration test-ollama lint fmt install logs ps ollama-pull ui-up ui-down
+.PHONY: help up down build migrate test test-integration test-ollama lint fmt install logs ps ollama-pull ui-up ui-down check-web test-web
 
 help:
 	@echo "Usage: make <target>"
@@ -18,6 +18,8 @@ help:
 	@echo "  ollama-pull - Pull the LLM model into Ollama"
 	@echo "  ui-up - Start stack including Web UI (compose profile ui)"
 	@echo "  ui-down - Stop stack including Web UI profile"
+	@echo "  check-web - svelte-check for apps/web"
+	@echo "  test-web - Playwright e2e for apps/web (mocked API)"
 
 up:
 	docker compose up -d --build
@@ -68,3 +70,9 @@ ui-up:
 
 ui-down:
 	docker compose --profile ui down
+
+check-web:
+	pnpm --filter marta-web check
+
+test-web:
+	pnpm --filter marta-web test:e2e
