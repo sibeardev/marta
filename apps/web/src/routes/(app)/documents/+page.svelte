@@ -3,7 +3,6 @@
 	import FileTextIcon from '@lucide/svelte/icons/file-text';
 	import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
 	import UploadIcon from '@lucide/svelte/icons/upload';
-	import { ApiError } from '$lib/api/client';
 	import { getDocument, listDocuments, reindexDocument, uploadDocument } from '$lib/api/documents';
 	import { session } from '$lib/auth/session.svelte';
 	import DocumentStatusBadge from '$lib/components/DocumentStatusBadge.svelte';
@@ -18,6 +17,7 @@
 		MAX_UPLOAD_SIZE_MB
 	} from '$lib/documents/constants';
 	import { canWriteDocuments, isTerminalDocumentStatus, type DocumentResponse } from '$lib/types';
+	import { formatAppError } from '$lib/utils/errors';
 
 	let documents = $state<DocumentResponse[]>([]);
 	let loading = $state(true);
@@ -75,7 +75,7 @@
 				}
 			} catch (err) {
 				if (destroyed) return;
-				errorMessage = err instanceof ApiError ? err.message : 'Failed to refresh document status';
+				errorMessage = formatAppError(err);
 				clearPoll(id);
 				return;
 			}
@@ -106,7 +106,7 @@
 				startPollingIfNeeded(doc);
 			}
 		} catch (err) {
-			errorMessage = err instanceof ApiError ? err.message : 'Failed to load documents';
+			errorMessage = formatAppError(err);
 		} finally {
 			loading = false;
 		}
@@ -136,7 +136,7 @@
 			upsertDocument(doc);
 			startPollingIfNeeded(doc);
 		} catch (err) {
-			errorMessage = err instanceof ApiError ? err.message : 'Upload failed';
+			errorMessage = formatAppError(err);
 		} finally {
 			uploading = false;
 			if (fileInput) fileInput.value = '';
@@ -153,7 +153,7 @@
 			upsertDocument(doc);
 			startPollingIfNeeded(doc);
 		} catch (err) {
-			errorMessage = err instanceof ApiError ? err.message : 'Reindex failed';
+			errorMessage = formatAppError(err);
 		} finally {
 			reindexingId = null;
 		}

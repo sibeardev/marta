@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import SearchIcon from '@lucide/svelte/icons/search';
-	import { ApiError } from '$lib/api/client';
 	import { searchDocuments } from '$lib/api/search';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import ErrorAlert from '$lib/components/ErrorAlert.svelte';
@@ -13,6 +12,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import type { ContextChunk } from '$lib/types';
+	import { formatAppError } from '$lib/utils/errors';
 
 	let query = $state('');
 	let topKInput = $state<number | ''>('');
@@ -47,11 +47,7 @@
 		} catch (err) {
 			chunks = [];
 			searchedQuery = trimmed;
-			if (err instanceof ApiError || err instanceof Error) {
-				errorMessage = err.message;
-			} else {
-				errorMessage = 'Search failed';
-			}
+			errorMessage = formatAppError(err);
 		} finally {
 			loading = false;
 		}

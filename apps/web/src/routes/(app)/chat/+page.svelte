@@ -2,7 +2,6 @@
 	import { tick } from 'svelte';
 	import MessageSquareIcon from '@lucide/svelte/icons/message-square';
 	import SquareIcon from '@lucide/svelte/icons/square';
-	import { ApiError } from '$lib/api/client';
 	import { streamChat } from '$lib/api/chat';
 	import { session } from '$lib/auth/session.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
@@ -11,6 +10,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { canChat, type ChatMessage, type ChatStreamEvent, type UiChatMessage } from '$lib/types';
+	import { formatAppError } from '$lib/utils/errors';
 
 	let messages = $state<UiChatMessage[]>([]);
 	let draft = $state('');
@@ -119,23 +119,12 @@
 					status: current.content ? 'completed' : 'error',
 					error: current.content ? undefined : 'Generation stopped'
 				}));
-			} else if (err instanceof ApiError) {
-				errorMessage = err.message;
-				updateAssistant(assistantId, {
-					status: 'error',
-					error: err.message
-				});
-			} else if (err instanceof Error) {
-				errorMessage = err.message;
-				updateAssistant(assistantId, {
-					status: 'error',
-					error: err.message
-				});
 			} else {
-				errorMessage = 'Chat failed';
+				const message = formatAppError(err);
+				errorMessage = message;
 				updateAssistant(assistantId, {
 					status: 'error',
-					error: 'Chat failed'
+					error: message
 				});
 			}
 		} finally {
@@ -177,11 +166,11 @@
 	{/if}
 
 	<div
-		class="border-border bg-card/40 flex min-h-[32rem] flex-col overflow-hidden rounded-xl border"
+		class="flex min-h-[32rem] flex-col overflow-hidden rounded-xl border border-border bg-card/40"
 	>
 		<div bind:this={feedEl} class="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
 			{#if messages.length === 0}
-				<div class="text-muted-foreground flex h-full min-h-64 items-center justify-center text-sm">
+				<div class="flex h-full min-h-64 items-center justify-center text-sm text-muted-foreground">
 					Ask a question about your documents to start.
 				</div>
 			{:else}
@@ -194,13 +183,13 @@
 								: 'bg-muted/70 text-foreground'}"
 						>
 							{#if message.content}
-								<p class="whitespace-pre-wrap text-pretty">{message.content}</p>
+								<p class="text-pretty whitespace-pre-wrap">{message.content}</p>
 							{:else if message.status === 'streaming'}
-								<p class="text-muted-foreground animate-pulse">Thinking…</p>
+								<p class="animate-pulse text-muted-foreground">Thinking…</p>
 							{/if}
 
 							{#if message.status === 'error' && message.error}
-								<p class="text-destructive text-xs">{message.error}</p>
+								<p class="text-xs text-destructive">{message.error}</p>
 							{/if}
 						</div>
 					</div>
@@ -208,7 +197,7 @@
 			{/if}
 		</div>
 
-		<form class="border-border space-y-3 border-t p-4" onsubmit={onSubmit}>
+		<form class="space-y-3 border-t border-border p-4" onsubmit={onSubmit}>
 			<Textarea
 				rows={3}
 				placeholder="Ask about your documents… (Enter to send, Shift+Enter for newline)"

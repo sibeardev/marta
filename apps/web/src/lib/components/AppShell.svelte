@@ -8,11 +8,14 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
 	import * as Sheet from '$lib/components/ui/sheet/index.js';
+	import { canChat } from '$lib/types';
 
 	let { children }: { children: Snippet } = $props();
 
 	let mobileOpen = $state(false);
 	let loggingOut = $state(false);
+
+	const homeHref = $derived(canChat(session.user?.role) ? '/chat' : '/documents');
 
 	async function onLogout() {
 		loggingOut = true;
@@ -25,7 +28,7 @@
 </script>
 
 {#snippet brand()}
-	<a href={resolve('/chat')} class="flex items-center gap-2 px-3 py-1">
+	<a href={resolve(homeHref)} class="flex items-center gap-2 px-3 py-1">
 		<span
 			class="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-semibold tracking-tight text-primary-foreground"
 		>

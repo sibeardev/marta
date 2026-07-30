@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { session } from '$lib/auth/session.svelte';
+	import { canChat } from '$lib/types';
 
 	let { children } = $props();
 	let ready = $state(false);
@@ -11,7 +12,7 @@
 		if (session.token) {
 			await session.ensureUser();
 			if (session.token) {
-				await goto('/chat');
+				await goto(canChat(session.user?.role) ? '/chat' : '/documents');
 				return;
 			}
 		}

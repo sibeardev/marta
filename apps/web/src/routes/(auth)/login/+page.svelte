@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ApiError } from '$lib/api/client';
 	import { session } from '$lib/auth/session.svelte';
 	import ErrorAlert from '$lib/components/ErrorAlert.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import { canChat } from '$lib/types';
+	import { formatAppError } from '$lib/utils/errors';
 
-	let email = $state('user@example.com');
-	let password = $state('********');
+	let email = $state('member@example.com');
+	let password = $state('member123');
 	let submitting = $state(false);
 	let errorMessage = $state<string | null>(null);
 
@@ -17,16 +18,10 @@
 		errorMessage = null;
 		submitting = true;
 		try {
-			await session.login(email.trim(), password);
-			await goto('/chat');
+			const user = await session.login(email.trim(), password);
+			await goto(canChat(user.role) ? '/chat' : '/documents');
 		} catch (err) {
-			if (err instanceof ApiError) {
-				errorMessage = err.message;
-			} else if (err instanceof Error) {
-				errorMessage = err.message;
-			} else {
-				errorMessage = 'Login failed';
-			}
+			errorMessage = formatAppError(err);
 		} finally {
 			submitting = false;
 		}

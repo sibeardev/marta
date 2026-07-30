@@ -83,6 +83,11 @@ export async function streamChat(
 			history: body.history ?? []
 		}),
 		signal: handlers.signal
+	}).catch((error: unknown) => {
+		if (error instanceof TypeError) {
+			throw new ApiError(0, `Cannot reach the API at ${getApiBaseUrl()}. Is it running?`);
+		}
+		throw error;
 	});
 
 	if (response.status === 401) {
@@ -90,7 +95,17 @@ export async function streamChat(
 	}
 
 	if (!response.ok) {
-		throw new ApiError(response.status, await readErrorMessage(response));
+		const detail = await readErrorMessage(response);
+		if (response.status === 503) {
+			throw new ApiError(
+				503,
+				'The language model or retrieval pipeline is temporarily unavailable. Check llm-service, Ollama, and Qdrant.'
+			);
+		}
+		if (response.status === 403) {
+			throw new ApiError(403, detail || 'You do not have permission to use chat.');
+		}
+		throw new ApiError(response.status, detail);
 	}
 
 	if (!response.body) {

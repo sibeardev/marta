@@ -71,14 +71,37 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 		}
 	}
 
-	const response = await fetch(url, { ...init, headers: requestHeaders });
+	const response = await fetch(url, { ...init, headers: requestHeaders }).catch(
+		(error: unknown) => {
+			if (error instanceof TypeError) {
+				throw new ApiError(0, `Cannot reach the API at ${getApiBaseUrl()}. Is it running?`);
+			}
+			throw error;
+		}
+	);
 
 	if (response.status === 401 && !skipAuthRedirect) {
 		await handleUnauthorized();
 	}
 
 	if (!response.ok) {
-		throw new ApiError(response.status, await readErrorMessage(response));
+		const detail = await readErrorMessage(response);
+		if (response.status === 503) {
+			const lower = detail.toLowerCase();
+			if (lower.includes('retrieval')) {
+				throw new ApiError(
+					503,
+					'Search/retrieval is temporarily unavailable. Check embedding-service and Qdrant.'
+				);
+			}
+			if (lower.includes('llm')) {
+				throw new ApiError(
+					503,
+					'The language model service is temporarily unavailable. Check llm-service and Ollama.'
+				);
+			}
+		}
+		throw new ApiError(response.status, detail);
 	}
 
 	if (response.status === 204) {
