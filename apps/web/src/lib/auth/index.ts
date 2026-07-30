@@ -1,2 +1,1 @@
-/** Auth/session helpers — filled in later phases. */
-export {};
+export { session } from '$lib/auth/session.svelte';

@@ -2,23 +2,26 @@
 	import { resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
 	import MenuIcon from '@lucide/svelte/icons/menu';
+	import { session } from '$lib/auth/session.svelte';
+	import AppNav from '$lib/components/AppNav.svelte';
+	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Sheet from '$lib/components/ui/sheet/index.js';
-	import AppNav from '$lib/components/AppNav.svelte';
 
-	let {
-		children,
-		email = null,
-		role = null
-	}: {
-		children: Snippet;
-		email?: string | null;
-		role?: string | null;
-	} = $props();
+	let { children }: { children: Snippet } = $props();
 
 	let mobileOpen = $state(false);
+	let loggingOut = $state(false);
+
+	async function onLogout() {
+		loggingOut = true;
+		try {
+			await session.logout();
+		} finally {
+			loggingOut = false;
+		}
+	}
 </script>
 
 {#snippet brand()}
@@ -34,18 +37,16 @@
 
 {#snippet userBlock()}
 	<div class="space-y-3 px-3">
-		{#if email}
+		{#if session.user}
 			<div class="space-y-1">
-				<p class="truncate text-sm font-medium">{email}</p>
-				{#if role}
-					<Badge variant="secondary" class="capitalize">{role}</Badge>
-				{/if}
+				<p class="truncate text-sm font-medium">{session.user.email}</p>
+				<Badge variant="secondary" class="capitalize">{session.user.role}</Badge>
 			</div>
 		{:else}
 			<p class="text-sm text-muted-foreground">Not signed in</p>
 		{/if}
-		<Button href={resolve('/login')} variant="outline" size="sm" class="w-full">
-			{email ? 'Log out' : 'Sign in'}
+		<Button variant="outline" size="sm" class="w-full" disabled={loggingOut} onclick={onLogout}>
+			{loggingOut ? 'Signing out…' : 'Log out'}
 		</Button>
 	</div>
 {/snippet}

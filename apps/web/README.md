@@ -18,7 +18,8 @@ pnpm --filter marta-web dev
 
 App: http://localhost:5173 (`/` → `/chat`)
 
-Routes: `/login`, `/chat`, `/documents`, `/search`.
+Routes: `/login` (JWT), `/chat`, `/documents`, `/search`.
+Token: `localStorage` key `marta_access_token`. Set `PUBLIC_API_URL` to the API.
 
 ## Scripts
 
