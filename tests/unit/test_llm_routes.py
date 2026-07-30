@@ -13,7 +13,7 @@ from prometheus_client import Counter
 
 from marta_llm.main import app
 from marta_llm.metrics import LLM_TOKENS
-from marta_llm.ollama_client import OllamaUnavailableError
+from marta_llm.ollama_client import OllamaModelNotFoundError, OllamaUnavailableError
 
 
 def _counter_value(counter: Counter) -> float:
@@ -264,3 +264,27 @@ def test_chat_stream_increments_llm_tokens_metric(llm_client: TestClient) -> Non
     metrics = llm_client.get("/metrics")
     assert metrics.status_code == 200
     assert "llm_tokens_total" in metrics.text
+
+
+def test_chat_stream_emits_error_when_model_missing(llm_client: TestClient) -> None:
+    async def fake_stream(_messages: object) -> AsyncIterator[str]:
+        raise OllamaModelNotFoundError(
+            "Model 'qwen2.5:7b' not found in Ollama. "
+            "Run: make ollama-pull OLLAMA_MODEL=qwen2.5:7b."
+        )
+        yield  # pragma: no cover
+
+    with patch(
+        "marta_llm.routers.chat.stream_from_ollama",
+        new=fake_stream,
+    ):
+        response = llm_client.post(
+            "/chat/stream",
+            json={"message": "ping"},
+        )
+
+    assert response.status_code == 200
+    events = _parse_sse_data(response.text)
+    assert events[0]["type"] == "citation"
+    assert events[1]["type"] == "error"
+    assert "ollama-pull" in str(events[1]["content"])

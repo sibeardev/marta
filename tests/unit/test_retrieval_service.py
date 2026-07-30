@@ -145,3 +145,17 @@ async def test_retrieve_context_raises_when_embedding_empty() -> None:
         pytest.raises(ValueError, match="no vectors"),
     ):
         await retrieve_context("query")
+
+
+@pytest.mark.asyncio
+async def test_retrieve_context_returns_empty_when_qdrant_empty() -> None:
+    embed = AsyncMock(return_value=[[0.1, 0.2]])
+    search = AsyncMock(return_value=[])
+
+    with (
+        patch("marta_api.services.retrieval.embed_texts", new=embed),
+        patch("marta_api.services.retrieval.search_similar_chunks", new=search),
+    ):
+        chunks = await retrieve_context("unknown topic")
+
+    assert chunks == []

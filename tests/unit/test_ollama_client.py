@@ -145,6 +145,19 @@ async def test_chat_stream_raises_unavailable_on_connect_error() -> None:
 
 
 @pytest.mark.asyncio
+async def test_chat_stream_raises_unavailable_on_timeout() -> None:
+    with (
+        patch(
+            "marta_llm.ollama_client._client",
+            return_value=_FakeClient(connect_error=httpx.TimeoutException("slow")),
+        ),
+        pytest.raises(OllamaUnavailableError, match="unavailable"),
+    ):
+        async for _ in chat_stream([{"role": "user", "content": "hi"}]):
+            pass
+
+
+@pytest.mark.asyncio
 async def test_check_health_reports_model_available(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

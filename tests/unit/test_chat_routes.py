@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from collections.abc import AsyncIterator
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from fastapi.testclient import TestClient
 
 from marta_api.auth.deps import get_current_user
@@ -161,3 +163,112 @@ def test_chat_stream_requires_auth(client: TestClient) -> None:
     )
 
     assert response.status_code == 401
+
+
+def test_chat_stream_allows_empty_qdrant_context(
+    client: TestClient,
+    override_user,
+) -> None:
+    captured: dict[str, object] = {}
+
+    async def fake_stream(
+        request: ChatStreamRequest,
+    ) -> AsyncIterator[ChatStreamEvent]:
+        captured["request"] = request
+        yield ChatStreamEvent(type="citation", citations=[])
+        yield ChatStreamEvent(type="token", content="нет документов")
+        yield ChatStreamEvent(type="done")
+
+    with (
+        patch(
+            "marta_api.routers.chat.retrieve_context",
+            new=AsyncMock(return_value=[]),
+        ),
+        patch(
+            "marta_api.routers.chat.stream_chat",
+            new=fake_stream,
+        ),
+    ):
+        response = client.post(
+            "/api/v1/chat/stream",
+            headers={"Authorization": "Bearer fake"},
+            json={"message": "Что в политике?"},
+        )
+
+    assert response.status_code == 200
+    events = _parse_sse_data(response.text)
+    assert events[0]["citations"] == []
+    assert events[1]["content"] == "нет документов"
+    llm_request = captured["request"]
+    assert isinstance(llm_request, ChatStreamRequest)
+    assert llm_request.context == []
+
+
+def test_chat_stream_returns_503_when_embedding_unavailable(
+    client: TestClient,
+    override_user,
+) -> None:
+    with patch(
+        "marta_api.routers.chat.retrieve_context",
+        new=AsyncMock(
+            side_effect=httpx.HTTPStatusError(
+                "embedding down",
+                request=httpx.Request("POST", "http://embedding/embed"),
+                response=httpx.Response(503),
+            )
+        ),
+    ):
+        response = client.post(
+            "/api/v1/chat/stream",
+            headers={"Authorization": "Bearer fake"},
+            json={"message": "ping"},
+        )
+
+    assert response.status_code == 503
+    assert "Retrieval unavailable" in response.json()["detail"]
+
+
+def test_chat_stream_logs_structured_fields(
+    client: TestClient,
+    override_user,
+    caplog,
+) -> None:
+    async def fake_stream(
+        _request: ChatStreamRequest,
+    ) -> AsyncIterator[ChatStreamEvent]:
+        yield ChatStreamEvent(type="done")
+
+    with (
+        patch(
+            "marta_api.routers.chat.retrieve_context",
+            new=AsyncMock(return_value=[]),
+        ),
+        patch(
+            "marta_api.routers.chat.stream_chat",
+            new=fake_stream,
+        ),
+        patch(
+            "marta_api.routers.chat.settings.ollama_model",
+            "qwen2.5:7b",
+        ),
+        caplog.at_level(logging.INFO, logger="marta_api.routers.chat"),
+    ):
+        response = client.post(
+            "/api/v1/chat/stream",
+            headers={"Authorization": "Bearer fake"},
+            json={"message": "hello"},
+        )
+
+    assert response.status_code == 200
+    completed = [
+        record
+        for record in caplog.records
+        if record.getMessage() == "Chat stream completed"
+    ]
+    assert len(completed) == 1
+    extra = completed[0].extra_data  # type: ignore[attr-defined]
+    assert extra["query_length"] == 5
+    assert extra["context_chunks"] == 0
+    assert extra["model"] == "qwen2.5:7b"
+    assert isinstance(extra["duration_ms"], int)
+    assert extra["duration_ms"] >= 0
