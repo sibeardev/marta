@@ -261,6 +261,7 @@ def test_chat_stream_logs_structured_fields(
             headers={"Authorization": "Bearer fake"},
             json={"message": "hello"},
         )
+        _ = response.text
 
     assert response.status_code == 200
     completed = [

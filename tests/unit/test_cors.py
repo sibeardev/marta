@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 
 ALLOWED_ORIGIN = "http://localhost:3000"
+DEV_ORIGIN = "http://localhost:5173"
 DISALLOWED_ORIGIN = "http://evil.example"
 
 
@@ -29,6 +30,13 @@ def test_simple_request_echoes_allowed_origin(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == ALLOWED_ORIGIN
+
+
+def test_simple_request_echoes_dev_origin(client: TestClient) -> None:
+    response = client.get("/health", headers={"Origin": DEV_ORIGIN})
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == DEV_ORIGIN
 
 
 def test_disallowed_origin_has_no_allow_origin_header(client: TestClient) -> None:
