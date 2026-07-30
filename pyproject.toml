@@ -39,6 +39,28 @@ check-typed-exception = true
 python_version = "3.14"
 strict = true
 plugins = ["pydantic.mypy"]
+mypy_path = [
+    "apps/api/src",
+    "apps/workers/src",
+    "apps/embedding-service/src",
+    "apps/llm-service/src",
+    "packages/core/src",
+    "packages/contracts/src",
+    "packages/db/src",
+]
+files = ["apps", "packages"]
+exclude = [
+    "packages/db/alembic/.*",
+    ".venv/.*",
+]
+
+[[tool.mypy.overrides]]
+module = [
+    "aiobotocore.*",
+    "fitz",
+    "jose.*",
+]
+ignore_missing_imports = true
 
 [tool.pyright]
 venvPath = "."
@@ -72,6 +94,7 @@ pythonpath = [
 ]
 markers = [
     "integration: tests that require PostgreSQL and MinIO",
+    "ollama: tests that require a running Ollama + llm-service",
 ]
 filterwarnings = [
     "ignore:builtin type SwigPyPacked has no __module__ attribute:DeprecationWarning",
@@ -83,6 +106,7 @@ filterwarnings = [
 dev = [
     "httpx>=0.28.1",
     "httpx2>=2.9",
+    "mypy>=1.18",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
 ]

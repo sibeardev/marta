@@ -1,4 +1,4 @@
-.PHONY: help up down build migrate test test-integration lint fmt install logs ps ollama-pull
+.PHONY: help up down build migrate test test-integration test-ollama lint fmt install logs ps ollama-pull
 
 help:
 	@echo "Usage: make <target>"
@@ -11,6 +11,7 @@ help:
 	@echo "  migrate - Run the migrations"
 	@echo "  test - Run the tests"
 	@echo "  test-integration - Run the integration tests"
+	@echo "  test-ollama - Run optional Ollama/llm-service smoke tests"
 	@echo "  lint - Run the linter"
 	@echo "  fmt - Format the code"
 	@echo "  install - Install the dependencies"
@@ -40,9 +41,12 @@ test:
 test-integration:
 	uv run pytest tests/integration -v -m integration
 
+test-ollama:
+	uv run pytest tests/integration -v -m ollama
+
 lint:
 	uv run ruff check .
-	uv run mypy .
+	uv run mypy
 
 fmt:
 	uv run ruff format .
