@@ -136,6 +136,40 @@ def test_chat_stream_emits_citation_tokens_and_done(llm_client: TestClient) -> N
     assert events[3] == {"type": "done", "content": None, "citations": None}
 
 
+def test_chat_stream_allows_empty_context(llm_client: TestClient) -> None:
+    captured: dict[str, object] = {}
+
+    async def fake_stream(messages: object) -> AsyncIterator[str]:
+        captured["messages"] = messages
+        yield "нет документов"
+
+    with patch(
+        "marta_llm.routers.chat.stream_from_ollama",
+        new=fake_stream,
+    ):
+        response = llm_client.post(
+            "/chat/stream",
+            json={"message": "Что в политике?"},
+        )
+
+    assert response.status_code == 200
+    events = _parse_sse_data(response.text)
+    assert events[0] == {"type": "citation", "content": None, "citations": []}
+    assert events[1] == {
+        "type": "token",
+        "content": "нет документов",
+        "citations": None,
+    }
+    assert events[2] == {"type": "done", "content": None, "citations": None}
+
+    messages = captured["messages"]
+    assert isinstance(messages, list)
+    system = messages[0]
+    assert isinstance(system, dict)
+    assert "Контекст отсутствует." in system["content"]
+    assert "Контекст пуст" in system["content"]
+
+
 def test_chat_stream_emits_error_when_ollama_unavailable(
     llm_client: TestClient,
 ) -> None:

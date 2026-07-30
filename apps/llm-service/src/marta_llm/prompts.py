@@ -21,6 +21,12 @@ SYSTEM_PROMPT = """\
 - Будь кратким и точным.
 """
 
+EMPTY_CONTEXT_INSTRUCTION = """\
+Контекст пуст — релевантных фрагментов документов нет.
+Сообщи пользователю, что в загруженных документах нет нужной информации. \
+Не используй внешние знания и не предлагай вымышленные факты.
+"""
+
 
 def format_context(chunks: Sequence[ContextChunk]) -> str:
     """Render RAG chunks as numbered context blocks."""
@@ -44,6 +50,8 @@ def build_messages(
 ) -> list[dict[str, str]]:
     """Build Ollama chat messages: system + trimmed history + user."""
     system_content = f"{SYSTEM_PROMPT}\n\nКонтекст:\n{format_context(context)}"
+    if not context:
+        system_content = f"{system_content}\n\n{EMPTY_CONTEXT_INSTRUCTION}"
     messages: list[dict[str, str]] = [
         {"role": "system", "content": system_content},
     ]

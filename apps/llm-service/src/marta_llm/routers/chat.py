@@ -17,7 +17,11 @@ router = APIRouter(tags=["chat"])
 
 @router.post("/chat/stream", response_class=EventSourceResponse)
 async def chat_stream(request: ChatStreamRequest) -> AsyncIterator[ChatStreamEvent]:
-    """Stream RAG chat tokens from Ollama as SSE events."""
+    """Stream RAG chat tokens from Ollama as SSE events.
+
+    Empty ``context`` is allowed (no-RAG debug mode): prompt tells the model
+    to reply with a no-documents disclaimer.
+    """
     messages = build_messages(
         message=request.message,
         history=request.history,

@@ -5,7 +5,12 @@ from __future__ import annotations
 import uuid
 
 from marta_contracts.chat import ChatMessage, ContextChunk
-from marta_llm.prompts import SYSTEM_PROMPT, build_messages, format_context
+from marta_llm.prompts import (
+    EMPTY_CONTEXT_INSTRUCTION,
+    SYSTEM_PROMPT,
+    build_messages,
+    format_context,
+)
 
 
 def _chunk(
@@ -49,6 +54,16 @@ def test_build_messages_includes_system_context_and_user() -> None:
     assert messages[0]["role"] == "system"
     assert SYSTEM_PROMPT in messages[0]["content"]
     assert "[1] policy.pdf, стр. 2:\nОтпуск 28 дней" in messages[0]["content"]
+    assert EMPTY_CONTEXT_INSTRUCTION not in messages[0]["content"]
+    assert messages[-1] == {"role": "user", "content": "Что в политике?"}
+
+
+def test_build_messages_empty_context_adds_disclaimer() -> None:
+    messages = build_messages(message="Что в политике?")
+
+    assert messages[0]["role"] == "system"
+    assert "Контекст отсутствует." in messages[0]["content"]
+    assert EMPTY_CONTEXT_INSTRUCTION in messages[0]["content"]
     assert messages[-1] == {"role": "user", "content": "Что в политике?"}
 
 
