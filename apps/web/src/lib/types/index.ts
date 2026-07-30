@@ -47,6 +47,27 @@ export type SearchResponse = {
 	chunks: ContextChunk[];
 };
 
+export type ChatMessageRole = 'user' | 'assistant' | 'system';
+
+export type ChatMessage = {
+	role: ChatMessageRole;
+	content: string;
+};
+
+export type ChatStreamEvent = {
+	type: 'token' | 'citation' | 'done' | 'error';
+	content: string | null;
+	citations: ContextChunk[] | null;
+};
+
+export type UiChatMessage = {
+	id: string;
+	role: 'user' | 'assistant';
+	content: string;
+	status?: 'streaming' | 'completed' | 'error';
+	error?: string;
+};
+
 export function canWriteDocuments(role: UserRole | null | undefined): boolean {
 	return role === 'admin' || role === 'member';
 }

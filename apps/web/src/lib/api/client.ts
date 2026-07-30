@@ -25,6 +25,13 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 	unauthorizedHandler = handler;
 }
 
+export async function handleUnauthorized(): Promise<never> {
+	setStoredToken(null);
+	unauthorizedHandler?.();
+	await goto('/login');
+	throw new ApiError(401, 'Unauthorized');
+}
+
 async function readErrorMessage(response: Response): Promise<string> {
 	try {
 		const body: unknown = await response.json();
@@ -67,10 +74,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 	const response = await fetch(url, { ...init, headers: requestHeaders });
 
 	if (response.status === 401 && !skipAuthRedirect) {
-		setStoredToken(null);
-		unauthorizedHandler?.();
-		await goto('/login');
-		throw new ApiError(401, 'Unauthorized');
+		await handleUnauthorized();
 	}
 
 	if (!response.ok) {
