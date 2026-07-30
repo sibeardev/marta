@@ -195,3 +195,39 @@ def test_chat_stream_emits_error_when_ollama_unavailable(
         "content": "Ollama is unavailable",
         "citations": None,
     }
+
+
+def test_chat_stream_stops_when_client_disconnects(llm_client: TestClient) -> None:
+    consumed: list[str] = []
+
+    async def fake_stream(_messages: object) -> AsyncIterator[str]:
+        for token in ("a", "b", "c"):
+            consumed.append(token)
+            yield token
+
+    disconnect_after_token = iter([False, True])
+
+    async def fake_is_disconnected(_self: object) -> bool:
+        return next(disconnect_after_token)
+
+    with (
+        patch(
+            "marta_llm.routers.chat.stream_from_ollama",
+            new=fake_stream,
+        ),
+        patch(
+            "starlette.requests.Request.is_disconnected",
+            new=fake_is_disconnected,
+        ),
+    ):
+        response = llm_client.post(
+            "/chat/stream",
+            json={"message": "ping"},
+        )
+
+    assert response.status_code == 200
+    events = _parse_sse_data(response.text)
+    assert [event["type"] for event in events] == ["citation", "token", "token"]
+    assert events[1]["content"] == "a"
+    assert events[2]["content"] == "b"
+    assert consumed == ["a", "b"]
