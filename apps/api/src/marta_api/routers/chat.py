@@ -12,6 +12,7 @@ from marta_api.auth.deps import MemberUser
 from marta_api.clients.llm_client import LLMServiceUnavailableError, stream_chat
 from marta_api.services.retrieval import retrieve_context
 from marta_contracts.chat import ChatRequest, ChatStreamEvent, ChatStreamRequest
+from marta_core.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -53,5 +54,16 @@ async def chat_stream(
                     break
         except LLMServiceUnavailableError as exc:
             yield _sse_bytes(ChatStreamEvent(type="error", content=str(exc)))
+        finally:
+            logger.info(
+                "Chat stream completed",
+                extra={
+                    "extra_data": {
+                        "query_length": len(body.message),
+                        "context_chunks": len(context),
+                        "model": settings.ollama_model,
+                    }
+                },
+            )
 
     return EventSourceResponse(event_stream())
