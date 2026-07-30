@@ -1,6 +1,7 @@
 # IDE
 .idea/
 .vscode/
+.cursor/
 .agents/
 *.swp
 skills-lock.json
@@ -18,6 +19,8 @@ Thumbs.db
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .venv/
 
 # Docker
