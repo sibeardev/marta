@@ -93,7 +93,17 @@ make down    # остановить (volumes сохраняются)
 1. `POST /api/v1/auth/login` → получить JWT
 2. `POST /api/v1/documents` (multipart PDF) → `202`, статус `pending`
 3. Поллить `GET /api/v1/documents/{id}` до `ready` (или `failed`)
-4. `POST /api/v1/chat/stream` с телом `{"message":"..."}` и заголовком `Authorization: Bearer <token>` → SSE-поток (`citation` / `token` / `done`)
+4. `POST /api/v1/search` с `{"query":"..."}` → чанки со `score`
+5. `POST /api/v1/chat/stream` с телом `{"message":"..."}` и заголовком `Authorization: Bearer <token>` → SSE-поток (`citation` / `token` / `done`)
+
+Пример search (после login и индексации PDF):
+
+```bash
+curl http://localhost:8000/api/v1/search \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"отпуск","top_k":5}'
+```
 
 Пример chat (после login и индексации PDF):
 
@@ -120,13 +130,13 @@ make fmt
 ## Структура репозитория
 
 ```
-apps/api                 FastAPI: auth, documents, chat, retrieval
+apps/api                 FastAPI: auth, documents, chat, search, retrieval
 apps/workers             Taskiq: extract → chunk → embed (+ upsert Qdrant)
 apps/embedding-service   HTTP /embed (passage|query), /health
 apps/llm-service         Ollama proxy: /chat/stream (SSE), /health
 apps/web                 Next.js UI (ещё не в compose)
 packages/core            Settings, logging, S3, Qdrant, embedding client
-packages/contracts       Общие Pydantic-схемы (auth, documents, embeddings, chat)
+packages/contracts       Общие Pydantic-схемы (auth, documents, embeddings, chat, search)
 packages/db              SQLAlchemy models + Alembic
 infra/                   Prometheus, Grafana
 tests/                   unit, integration (+ optional ollama)

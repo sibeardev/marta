@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
 
 from marta_api.db.seed import seed_demo_data
-from marta_api.routers import auth, chat, documents, health
+from marta_api.routers import auth, chat, documents, health, search
 from marta_core.logging import setup_logging
 from marta_core.redis_client import close_redis
 from marta_core.settings import settings
@@ -40,5 +40,6 @@ app.include_router(health.router)
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
+app.include_router(search.router, prefix="/api/v1")
 
 Instrumentator().instrument(app).expose(app, endpoint="/metrics")
