@@ -10,7 +10,7 @@ from langchain_core.documents import Document
 from marta_db.models import Chunk
 from marta_workers.db.chunk import replace_document_chunks
 from marta_workers.db.documents import save_extracted_pages
-from marta_workers.langchain_.loaders import documents_to_pages
+from marta_workers.ingestion.loaders import documents_to_pages
 
 
 def _page_number(document: Document) -> int:

@@ -1,14 +1,14 @@
 """LangChain adapters for Marta document ingestion."""
 
-from marta_workers.langchain_.embeddings import MartaEmbeddings
-from marta_workers.langchain_.index import index_chunks_in_qdrant
-from marta_workers.langchain_.loaders import documents_to_pages, load_pdf_documents
-from marta_workers.langchain_.persist import (
+from marta_workers.ingestion.embeddings import MartaEmbeddings
+from marta_workers.ingestion.index import index_chunks_in_qdrant
+from marta_workers.ingestion.loaders import documents_to_pages, load_pdf_documents
+from marta_workers.ingestion.persist import (
     chunks_from_documents,
     persist_chunks,
     persist_extracted_pages,
 )
-from marta_workers.langchain_.splitters import split_documents
+from marta_workers.ingestion.splitters import split_documents
 
 __all__ = [
     "MartaEmbeddings",

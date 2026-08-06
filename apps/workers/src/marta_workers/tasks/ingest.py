@@ -11,10 +11,10 @@ from marta_workers.broker import broker
 from marta_workers.db.chunk import load_document_chunks
 from marta_workers.db.documents import get_document_context
 from marta_workers.db.status import set_document_status
-from marta_workers.langchain_.index import index_chunks_in_qdrant
-from marta_workers.langchain_.loaders import load_pdf_documents
-from marta_workers.langchain_.persist import persist_chunks, persist_extracted_pages
-from marta_workers.langchain_.splitters import split_documents
+from marta_workers.ingestion.index import index_chunks_in_qdrant
+from marta_workers.ingestion.loaders import load_pdf_documents
+from marta_workers.ingestion.persist import persist_chunks, persist_extracted_pages
+from marta_workers.ingestion.splitters import split_documents
 
 logger = logging.getLogger(__name__)
 

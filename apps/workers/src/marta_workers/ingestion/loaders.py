@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import re
+
 import fitz
 from langchain_core.documents import Document
 
-from marta_workers.chunking import clean_text
+
+def clean_text(text: str) -> str:
+    normalized = text.replace("\x00", " ")
+    normalized = re.sub(r"[ \t]+", " ", normalized)
+    normalized = re.sub(r"\n{3,}", "\n\n", normalized)
+    return normalized.strip()
 
 
 def load_pdf_documents(
