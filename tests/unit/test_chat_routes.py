@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import logging
 import uuid
 from collections.abc import AsyncIterator
 from typing import Any
@@ -232,7 +231,6 @@ def test_chat_stream_returns_503_when_embedding_unavailable(
 def test_chat_stream_logs_structured_fields(
     client: TestClient,
     override_user,
-    caplog,
     monkeypatch,
 ) -> None:
     async def fake_stream(
@@ -254,7 +252,7 @@ def test_chat_stream_logs_structured_fields(
             "marta_api.routers.chat.stream_chat",
             new=fake_stream,
         ),
-        caplog.at_level(logging.INFO, logger="marta_api.routers.chat"),
+        patch("marta_api.routers.chat.logger") as mock_logger,
     ):
         response = client.post(
             "/api/v1/chat/stream",
@@ -265,12 +263,12 @@ def test_chat_stream_logs_structured_fields(
 
     assert response.status_code == 200
     completed = [
-        record
-        for record in caplog.records
-        if record.getMessage() == "Chat stream completed"
+        call
+        for call in mock_logger.info.call_args_list
+        if call.args and call.args[0] == "Chat stream completed"
     ]
     assert len(completed) == 1
-    extra = completed[0].__dict__["extra_data"]
+    extra = completed[0].kwargs["extra"]["extra_data"]
     assert extra["query_length"] == 5
     assert extra["context_chunks"] == 0
     assert extra["model"] == "qwen2.5:7b"
