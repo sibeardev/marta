@@ -28,7 +28,7 @@ def _message(
         kwargs["document_id"] = document_id
     return TaskiqMessage(
         task_id="task-1",
-        task_name="embed_document",
+        task_name="ingest_document",
         labels=labels,
         args=[],
         kwargs=kwargs,

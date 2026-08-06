@@ -10,7 +10,7 @@ import pytest
 from marta_core.settings import settings
 from marta_db.models import Chunk
 from marta_workers.db.documents import DocumentContext
-from marta_workers.indexing import build_chunk_points
+from marta_workers.ingestion.index import build_chunk_points
 
 
 def _chunk(*, text: str, index: int) -> Chunk:
@@ -51,7 +51,7 @@ async def test_build_chunk_points_batches_and_builds_payload(
     ]
     embed = AsyncMock(side_effect=[vectors[:2], vectors[2:]])
 
-    with patch("marta_workers.indexing.embed_texts", new=embed):
+    with patch("marta_workers.ingestion.index.embed_texts", new=embed):
         points = await build_chunk_points(chunks=chunks, context=context)
 
     assert len(points) == 3
@@ -79,7 +79,7 @@ async def test_build_chunk_points_rejects_vector_count_mismatch(
 
     with (
         patch(
-            "marta_workers.indexing.embed_texts",
+            "marta_workers.ingestion.index.embed_texts",
             new=AsyncMock(return_value=[[0.1, 0.2]]),
         ),
         pytest.raises(ValueError, match="unexpected vector count"),
@@ -97,7 +97,7 @@ async def test_build_chunk_points_rejects_wrong_dimension(
 
     with (
         patch(
-            "marta_workers.indexing.embed_texts",
+            "marta_workers.ingestion.index.embed_texts",
             new=AsyncMock(return_value=[[0.1, 0.2]]),
         ),
         pytest.raises(ValueError, match="unexpected dimension"),

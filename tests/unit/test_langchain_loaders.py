@@ -6,7 +6,11 @@ import fitz
 import pytest
 from langchain_core.documents import Document
 
-from marta_workers.langchain_.loaders import documents_to_pages, load_pdf_documents
+from marta_workers.ingestion.loaders import (
+    clean_text,
+    documents_to_pages,
+    load_pdf_documents,
+)
 
 
 def _pdf_bytes(*page_texts: str) -> bytes:
@@ -18,6 +22,14 @@ def _pdf_bytes(*page_texts: str) -> bytes:
         return doc.tobytes()
     finally:
         doc.close()
+
+
+def test_clean_text_normalizes_whitespace() -> None:
+    assert clean_text("hello   world\n\n\n\npage") == "hello world\n\npage"
+
+
+def test_clean_text_strips_null_bytes() -> None:
+    assert clean_text("hello\x00world") == "hello world"
 
 
 def test_load_pdf_documents_one_page_per_document() -> None:

@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from langchain_core.documents import Document
 
-from marta_workers.langchain_.persist import (
+from marta_workers.ingestion.persist import (
     chunks_from_documents,
     persist_chunks,
     persist_extracted_pages,
@@ -63,7 +63,7 @@ async def test_persist_extracted_pages_delegates_to_db_helper() -> None:
     save = AsyncMock()
 
     with patch(
-        "marta_workers.langchain_.persist.save_extracted_pages",
+        "marta_workers.ingestion.persist.save_extracted_pages",
         new=save,
     ):
         await persist_extracted_pages(
@@ -85,7 +85,7 @@ async def test_persist_chunks_replaces_rows() -> None:
     replace = AsyncMock()
 
     with patch(
-        "marta_workers.langchain_.persist.replace_document_chunks",
+        "marta_workers.ingestion.persist.replace_document_chunks",
         new=replace,
     ):
         chunks = await persist_chunks(

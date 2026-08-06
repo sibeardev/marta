@@ -10,7 +10,7 @@ import pytest
 from marta_core.qdrant import PointStruct
 from marta_db.models import Chunk
 from marta_workers.db.documents import DocumentContext
-from marta_workers.langchain_.index import (
+from marta_workers.ingestion.index import (
     RETRIEVAL_PAYLOAD_KEYS,
     index_chunks_in_qdrant,
 )
@@ -66,10 +66,10 @@ async def test_index_chunks_in_qdrant_uses_legacy_pipeline() -> None:
     upsert = AsyncMock()
 
     with (
-        patch("marta_workers.langchain_.index.ensure_collection", new=ensure),
-        patch("marta_workers.langchain_.index.delete_document_points", new=delete),
-        patch("marta_workers.langchain_.index.build_chunk_points", new=build),
-        patch("marta_workers.langchain_.index.upsert_chunk_points", new=upsert),
+        patch("marta_workers.ingestion.index.ensure_collection", new=ensure),
+        patch("marta_workers.ingestion.index.delete_document_points", new=delete),
+        patch("marta_workers.ingestion.index.build_chunk_points", new=build),
+        patch("marta_workers.ingestion.index.upsert_chunk_points", new=upsert),
     ):
         count = await index_chunks_in_qdrant(chunks=chunks, context=context)
 

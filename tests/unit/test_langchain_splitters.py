@@ -6,7 +6,7 @@ import pytest
 import tiktoken
 from langchain_core.documents import Document
 
-from marta_workers.langchain_.splitters import split_documents
+from marta_workers.ingestion.splitters import split_documents
 
 
 def _doc(text: str, *, page: int = 1) -> Document:
