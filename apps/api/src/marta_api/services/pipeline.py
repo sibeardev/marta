@@ -4,7 +4,7 @@ import logging
 import uuid
 from typing import Protocol
 
-from marta_workers.tasks.extract import extract_document
+from marta_workers.tasks.ingest import ingest_document
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ class LocalDocumentPipeline:
             "Pipeline enqueued",
             extra={"extra_data": {"document_id": str(document_id)}},
         )
-        task = await extract_document.kiq(document_id=str(document_id))
+        task = await ingest_document.kiq(document_id=str(document_id))
         return task.task_id
 
 
