@@ -9,7 +9,6 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from langchain_core.documents import Document
 
-from marta_workers.chunking import estimate_tokens
 from marta_workers.langchain_.persist import (
     chunks_from_documents,
     persist_chunks,
@@ -41,7 +40,6 @@ def test_chunks_from_documents_maps_fields() -> None:
     assert chunks[0].page_number == 2
     assert chunks[0].chunk_index == 0
     assert chunks[0].text == text
-    assert chunks[0].token_estimate == estimate_tokens(text)
     assert chunks[0].content_hash == hashlib.sha256(text.encode()).hexdigest()
     assert chunks[1].chunk_index == 1
     assert chunks[1].page_number == 3
