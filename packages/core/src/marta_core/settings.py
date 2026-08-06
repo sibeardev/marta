@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
@@ -53,8 +55,13 @@ class Settings(BaseSettings):
     allowed_mime_types: list[str] = ["application/pdf"]
 
     # Document processing
+    # legacy = extract→chunk→embed (char sliding window); langchain = ingest_document
+    ingestion_backend: Literal["legacy", "langchain"] = "legacy"
     chunk_size: int = 800
     chunk_overlap: int = 100
+    # Used by LangChain token-aware splitters (ignored when ingestion_backend=legacy)
+    chunk_size_tokens: int = 256
+    chunk_overlap_tokens: int = 50
     embedding_dim: int = 384
     embedding_batch_size: int = 32
     pipeline_retry_count: int = 5
