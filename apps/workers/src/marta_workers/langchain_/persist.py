@@ -28,7 +28,8 @@ def chunks_from_documents(
 ) -> list[Chunk]:
     """Map split LangChain Documents to Chunk ORM rows."""
     chunks: list[Chunk] = []
-    for chunk_index, document in enumerate(documents):
+    chunk_index = 0
+    for document in documents:
         text = document.page_content.strip()
         if not text:
             continue
@@ -41,6 +42,7 @@ def chunks_from_documents(
                 content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
             )
         )
+        chunk_index += 1
     return chunks
 
 
